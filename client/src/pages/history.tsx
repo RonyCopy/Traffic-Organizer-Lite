@@ -136,16 +136,16 @@ export default function History() {
               filteredLogs.map((log) => (
                 <TableRow key={log.id} className={cn("border-white/5 transition-colors", getRowColor(log.roi))}>
                   <TableCell className="font-mono text-muted-foreground">
-                    {format(new Date(log.date), "dd MMM")}
+                    {log.date ? format(new Date(log.date), "dd MMM") : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    ${Number(log.investment).toFixed(2)}
+                    ${Number(log.investment || 0).toFixed(2)}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    ${Number(log.revenue).toFixed(2)}
+                    ${Number(log.revenue || 0).toFixed(2)}
                   </TableCell>
-                  <TableCell className={cn("text-center font-bold font-mono text-lg", getBadgeColor(log.roi))}>
-                    {Number(log.roi).toFixed(2)}x
+                  <TableCell className={cn("text-center font-bold font-mono text-lg", getBadgeColor(log.roi || "0"))}>
+                    {Number(log.roi || 0).toFixed(2)}x
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate" title={log.decision}>
                     {log.decision}

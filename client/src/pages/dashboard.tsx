@@ -13,7 +13,9 @@ import {
   Circle,
   AlertCircle,
   Package,
-  Settings2
+  Settings2,
+  XCircle,
+  Pause
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { plannerStorage, DayPlan } from "@/lib/planner-storage";
