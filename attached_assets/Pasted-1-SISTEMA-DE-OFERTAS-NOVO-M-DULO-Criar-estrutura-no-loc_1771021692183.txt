@@ -1,0 +1,175 @@
+1️⃣ SISTEMA DE OFERTAS (NOVO MÓDULO)
+
+Criar estrutura no localStorage chamada:
+
+offers
+
+Formato:
+
+{
+"offer_id_1": {
+name: "365 Receitas com Ovos - LATAM",
+status: "testing",
+created_at: "2026-02-13",
+logs: [],
+planner: {},
+metrics: {}
+}
+}
+
+Status possíveis:
+
+testing
+
+validated
+
+paused
+
+not_validated
+
+scaling
+
+pre_scale
+
+2️⃣ TELA: GERENCIADOR DE OFERTAS
+
+Criar nova página:
+
+Offers.jsx
+
+Funcionalidades:
+
+Criar nova oferta
+
+Editar nome
+
+Alterar status
+
+Selecionar oferta ativa
+
+Visualizar lista de ofertas com status colorido:
+
+Verde → Validada
+Amarelo → Testing
+Vermelho → Não validada
+Cinza → Pausada
+Azul → Scaling
+
+Adicionar botão:
+
+“Nova Oferta”
+
+Ao criar nova oferta:
+
+Criar estrutura vazia
+
+Tornar oferta ativa
+
+Resetar Dashboard para vazio
+
+NÃO apagar ofertas anteriores
+
+3️⃣ ISOLAMENTO DE DADOS POR OFERTA
+
+Todos os dados atuais devem passar a ser salvos dentro da oferta ativa:
+
+Logs diários
+
+Planner
+
+Histórico
+
+ROI
+
+Tarefas concluídas
+
+Pendências
+
+Ou seja:
+
+Nada mais salvo globalmente.
+Tudo salvo dentro da oferta ativa.
+
+4️⃣ RESET LIMPO AO CRIAR NOVA OFERTA
+
+Quando nova oferta for criada:
+
+Dashboard começa zerado
+
+ROI = 0
+
+Sem histórico
+
+Sem tarefas concluídas
+
+Mas ofertas antigas continuam acessíveis no gerenciador.
+
+5️⃣ PAUSAR / NÃO VALIDAR
+
+Adicionar botão rápido no Dashboard:
+
+“Marcar como Não Validada”
+
+Ao clicar:
+
+Mudar status da oferta ativa para "not_validated"
+
+Remover da visão principal
+
+Mover automaticamente para lista "Testes Encerrados"
+
+Mesma coisa para:
+
+Pausar teste
+
+Marcar como Validada
+
+6️⃣ INDICADOR GLOBAL NO DASHBOARD
+
+No topo mostrar:
+
+Oferta Ativa: [Nome da Oferta]
+Status: Testing / Validated / etc
+
+7️⃣ IMPORTANTE
+
+Não remover:
+
+Planner
+
+Checklists
+
+ROI logic
+
+Focus Mode
+
+Apenas adaptar tudo para funcionar por oferta.
+
+8️⃣ EXTRA (OPCIONAL SE SIMPLES)
+
+Adicionar no Dashboard principal:
+
+Resumo geral:
+
+Total de ofertas testadas
+
+Quantas validadas
+
+Taxa de validação %
+
+9️⃣ Organização de Código
+
+Criar:
+
+/utils/offersStorage.js
+/hooks/useActiveOffer.js
+
+Isolar completamente a lógica de oferta ativa.
+
+Explique no final:
+
+Como funciona o fluxo
+
+Como os dados são isolados
+
+Como resetar tudo se necessário
