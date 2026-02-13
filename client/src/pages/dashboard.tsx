@@ -11,18 +11,35 @@ import {
   CalendarCheck, 
   CheckCircle2, 
   Circle,
-  AlertCircle
+  AlertCircle,
+  Package,
+  Settings2
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { plannerStorage, DayPlan } from "@/lib/planner-storage";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { useActiveOffer } from "@/hooks/useActiveOffer";
+import { offersStorage, OfferStatus } from "@/utils/offersStorage";
+import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 
 export default function Dashboard() {
+  const activeOffer = useActiveOffer();
+  const [, setLocation] = useLocation();
   const { data: logs, isLoading } = useLogs();
   const [dayPlan, setDayPlan] = useState<DayPlan>({ tasks: [] });
   const [hasPendingYesterday, setHasPendingYesterday] = useState(false);
   const [consecutiveDays, setConsecutiveDays] = useState(0);
+
+  const statusColors: Record<OfferStatus, string> = {
+    testing: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
+    validated: "bg-green-500/10 text-green-500 border-green-500/20",
+    paused: "bg-gray-500/10 text-gray-500 border-gray-500/20",
+    not_validated: "bg-red-500/10 text-red-500 border-red-500/20",
+    scaling: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    pre_scale: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
+  };
   
   const today = new Date();
   const yesterday = subDays(today, 1);
@@ -37,11 +54,22 @@ export default function Dashboard() {
     loadData();
     window.addEventListener('storage', loadData);
     return () => window.removeEventListener('storage', loadData);
-  }, []);
+  }, [activeOffer]);
 
   const toggleTask = (index: number) => {
     plannerStorage.toggleTask(today, index);
   };
+
+  if (!activeOffer) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <Package className="w-16 h-16 text-muted-foreground opacity-20" />
+        <h2 className="text-xl font-semibold">Nenhuma oferta ativa</h2>
+        <p className="text-muted-foreground">Selecione ou crie uma oferta para começar</p>
+        <Button onClick={() => setLocation("/offers")}>Ir para Gerenciador</Button>
+      </div>
+    );
+  }
 
   // Helper to check consecutive high performance ROI
   const getConsecutiveWins = (logs: any[]) => {
@@ -57,22 +85,6 @@ export default function Dashboard() {
   const lastRoi = lastLog ? Number(lastLog.roi) : 0;
   const consecutiveWins = logs ? getConsecutiveWins(logs) : 0;
 
-  let status = { label: "SEM DADOS", color: "text-muted-foreground", bg: "bg-muted/10", border: "border-muted" };
-  
-  if (logs?.length) {
-    if (lastRoi < 1) {
-      status = { label: "PAUSAR", color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" };
-    } else if (lastRoi < 1.8) {
-      status = { label: "AJUSTAR", color: "text-yellow-500", bg: "bg-yellow-500/10", border: "border-yellow-500/20" };
-    } else {
-      status = { label: "VALIDADO", color: "text-green-500", bg: "bg-green-500/10", border: "border-green-500/20" };
-    }
-
-    if (consecutiveWins >= 3) {
-      status = { label: "PRÉ-ESCALA", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/50" };
-    }
-  }
-
   const completedCount = dayPlan.tasks.filter(t => t.completed).length;
   const totalCount = dayPlan.tasks.length;
   const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
@@ -85,11 +97,9 @@ export default function Dashboard() {
         <div>
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-            {consecutiveDays >= 5 && (
-              <Badge className="bg-green-500/20 text-green-500 border-green-500/20 hover:bg-green-500/20">
-                Semana Executada
-              </Badge>
-            )}
+            <Badge variant="outline" className="font-mono border-primary/20 text-primary">
+              OFERTA: {activeOffer.name}
+            </Badge>
           </div>
           <p className="text-muted-foreground font-mono text-sm">
             {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
@@ -99,10 +109,21 @@ export default function Dashboard() {
           </p>
         </div>
         
-        <div className={`px-6 py-3 rounded-xl border ${status.border} ${status.bg} backdrop-blur-md`}>
-          <div className="text-xs font-mono uppercase text-muted-foreground mb-1">Status do Sistema</div>
-          <div className={`text-2xl font-black tracking-widest ${status.color} drop-shadow-sm`}>
-            {status.label}
+        <div className={`px-6 py-3 rounded-xl border ${statusColors[activeOffer.status]} backdrop-blur-md`}>
+          <div className="text-xs font-mono uppercase text-muted-foreground mb-1">Status da Oferta</div>
+          <div className={`text-2xl font-black tracking-widest drop-shadow-sm`}>
+            {activeOffer.status.toUpperCase().replace('_', ' ')}
+          </div>
+          <div className="mt-2 flex gap-1">
+            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'not_validated')}>
+              <XCircle className="w-3 h-3 text-red-500" />
+            </Button>
+            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'paused')}>
+              <Pause className="w-3 h-3 text-gray-500" />
+            </Button>
+            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'validated')}>
+              <CheckCircle2 className="w-3 h-3 text-green-500" />
+            </Button>
           </div>
         </div>
       </header>

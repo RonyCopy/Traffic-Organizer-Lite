@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, PenLine, Timer, History, Zap, Calendar } from "lucide-react";
+import { LayoutDashboard, PenLine, Timer, History, Zap, Calendar, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { plannerStorage } from "@/lib/planner-storage";
@@ -7,6 +7,7 @@ import { subDays } from "date-fns";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/offers", label: "Ofertas", icon: Package },
   { href: "/planner", label: "Planner", icon: Calendar },
   { href: "/log", label: "Daily Log", icon: PenLine },
   { href: "/focus", label: "Focus Mode", icon: Timer },

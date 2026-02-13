@@ -9,6 +9,7 @@ import DailyLog from "@/pages/daily-log";
 import FocusMode from "@/pages/focus";
 import History from "@/pages/history";
 import Planner from "@/pages/planner";
+import Offers from "@/pages/offers";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
         <div className="container mx-auto p-4 lg:p-8 max-w-7xl">
           <Switch>
             <Route path="/" component={Dashboard} />
+            <Route path="/offers" component={Offers} />
             <Route path="/planner" component={Planner} />
             <Route path="/log" component={DailyLog} />
             <Route path="/focus" component={FocusMode} />
