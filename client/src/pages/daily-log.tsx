@@ -36,6 +36,10 @@ export default function DailyLog() {
     },
   });
 
+  // Watch values to auto-calculate ROI and CPA
+  const investment = form.watch("investment");
+  const revenue = form.watch("revenue");
+
   useEffect(() => {
     const inv = parseFloat(investment as string) || 0;
     const rev = parseFloat(revenue as string) || 0;
