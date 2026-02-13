@@ -16,7 +16,8 @@ import {
   Settings2,
   XCircle,
   Pause,
-  ChevronDown
+  ChevronDown,
+  Zap
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { plannerStorage, DayPlan } from "@/lib/planner-storage";
