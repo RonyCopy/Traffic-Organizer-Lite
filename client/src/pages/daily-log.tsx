@@ -7,14 +7,16 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, Package, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useActiveOffer } from "@/hooks/useActiveOffer";
-import { Package } from "lucide-react";
+import { offersStorage } from "@/utils/offersStorage";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function DailyLog() {
   const activeOffer = useActiveOffer();
+  const allOffers = Object.values(offersStorage.getOffers());
   const [, setLocation] = useLocation();
   const { mutate, isPending } = useCreateLog();
   const { toast } = useToast();
@@ -22,6 +24,7 @@ export default function DailyLog() {
   const form = useForm<InsertDailyLog>({
     resolver: zodResolver(insertDailyLogSchema),
     defaultValues: {
+      offerId: activeOffer ? parseInt(activeOffer.id.replace('offer_', '')) : 0,
       date: new Date().toISOString().split('T')[0],
       investment: "0",
       revenue: "0",
@@ -35,6 +38,12 @@ export default function DailyLog() {
       nextStep: "",
     },
   });
+
+  useEffect(() => {
+    if (activeOffer) {
+      form.setValue("offerId", parseInt(activeOffer.id.replace('offer_', '')));
+    }
+  }, [activeOffer, form]);
 
   // Watch values to auto-calculate ROI and CPA
   const investment = form.watch("investment");
@@ -50,18 +59,25 @@ export default function DailyLog() {
     }
   }, [investment, revenue, form]);
 
-  if (!activeOffer) {
+  if (allOffers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <Package className="w-16 h-16 text-muted-foreground opacity-20" />
-        <h2 className="text-xl font-semibold">Nenhuma oferta ativa</h2>
-        <p className="text-muted-foreground">Selecione uma oferta no Gerenciador para registrar logs</p>
-        <Button onClick={() => setLocation("/offers")}>Ir para Gerenciador</Button>
+        <h2 className="text-xl font-semibold text-center">Você precisa criar uma oferta antes de registrar métricas.</h2>
+        <Button onClick={() => setLocation("/offers")}>Ir para Ofertas</Button>
       </div>
     );
   }
 
   const onSubmit = (data: InsertDailyLog) => {
+    if (!data.offerId) {
+      toast({
+        title: "Erro",
+        description: "Selecione uma oferta para salvar o log.",
+        variant: "destructive",
+      });
+      return;
+    }
     mutate(data, {
       onSuccess: () => {
         toast({
@@ -86,20 +102,54 @@ export default function DailyLog() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             
-            {/* Date Field */}
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} className="w-full md:w-48 bg-background/50" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Offer Selection */}
+              <FormField
+                control={form.control}
+                name="offerId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Selecionar Oferta</FormLabel>
+                    <Select 
+                      onValueChange={(val) => {
+                        field.onChange(parseInt(val));
+                        offersStorage.setActiveOfferId(`offer_${val}`);
+                      }} 
+                      value={field.value?.toString()}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="bg-background/50">
+                          <SelectValue placeholder="Escolha uma oferta" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {allOffers.map((o) => (
+                          <SelectItem key={o.id} value={o.id.replace('offer_', '')}>
+                            {o.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Date Field */}
+              <FormField
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} className="bg-background/50" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* Metrics Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

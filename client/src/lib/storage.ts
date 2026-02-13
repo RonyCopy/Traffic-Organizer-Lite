@@ -2,9 +2,9 @@ import { type InsertDailyLog, type DailyLog } from "@shared/schema";
 import { offersStorage } from "@/utils/offersStorage";
 
 export const storage = {
-  getLogs: (): DailyLog[] => {
+  getLogs: (offerId?: string): DailyLog[] => {
     try {
-      const activeOffer = offersStorage.getActiveOffer();
+      const activeOffer = offerId ? offersStorage.getOffers()[offerId] : offersStorage.getActiveOffer();
       if (!activeOffer) return [];
       return activeOffer.logs || [];
     } catch (e) {
@@ -14,10 +14,11 @@ export const storage = {
   },
 
   saveLog: (log: InsertDailyLog): DailyLog => {
-    const activeOffer = offersStorage.getActiveOffer();
-    if (!activeOffer) throw new Error("No active offer");
+    const offerIdStr = `offer_${log.offerId}`;
+    const targetOffer = offersStorage.getOffers()[offerIdStr];
+    if (!targetOffer) throw new Error("Target offer not found");
 
-    const logs = storage.getLogs();
+    const logs = targetOffer.logs || [];
     const newLog: DailyLog = {
       ...log,
       id: Date.now(),
@@ -32,8 +33,8 @@ export const storage = {
       new Date(b.date).getTime() - new Date(a.date).getTime()
     );
     
-    activeOffer.logs = updatedLogs;
-    offersStorage.saveOffer(activeOffer);
+    targetOffer.logs = updatedLogs;
+    offersStorage.saveOffer(targetOffer);
     return newLog;
   },
 

@@ -9,12 +9,23 @@ import { Plus, Check, Play, Pause, XCircle, TrendingUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const statusColors: Record<OfferStatus, string> = {
+  creating: "bg-purple-500/10 text-purple-500 border-purple-500/20",
   testing: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
   validated: "bg-green-500/10 text-green-500 border-green-500/20",
+  pre_scale: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
+  scaling: "bg-blue-500/10 text-blue-500 border-blue-500/20",
   paused: "bg-gray-500/10 text-gray-500 border-gray-500/20",
   not_validated: "bg-red-500/10 text-red-500 border-red-500/20",
-  scaling: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  pre_scale: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
+};
+
+const statusLabels: Record<OfferStatus, string> = {
+  creating: "Criando",
+  testing: "Testando",
+  validated: "Validada",
+  pre_scale: "Pré-Escala",
+  scaling: "Escalando",
+  paused: "Pausada",
+  not_validated: "Não Validada",
 };
 
 export default function Offers() {
@@ -76,7 +87,7 @@ export default function Offers() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-1">
               <CardTitle className="text-lg font-bold truncate">{offer.name}</CardTitle>
               <Badge className={statusColors[offer.status]}>
-                {offer.status.toUpperCase().replace('_', ' ')}
+                {statusLabels[offer.status]}
               </Badge>
             </CardHeader>
             <CardContent>
@@ -95,20 +106,26 @@ export default function Offers() {
                 </Button>
                 
                 <div className="flex gap-1">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'creating')} title="Creating">
+                    <Plus className="w-3 h-3" />
+                  </Button>
                   <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'testing')} title="Testing">
                     <Play className="w-3 h-3" />
                   </Button>
                   <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'validated')} title="Validate">
                     <Check className="w-3 h-3" />
                   </Button>
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'pre_scale')} title="Pre-Scale">
+                    <TrendingUp className="w-3 h-3 text-indigo-400" />
+                  </Button>
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'scaling')} title="Scale">
+                    <TrendingUp className="w-5 h-5 text-blue-500" />
+                  </Button>
                   <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'paused')} title="Pause">
                     <Pause className="w-3 h-3" />
                   </Button>
                   <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'not_validated')} title="Invalidate">
                     <XCircle className="w-3 h-3" />
-                  </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'scaling')} title="Scale">
-                    <TrendingUp className="w-3 h-3" />
                   </Button>
                 </div>
               </div>

@@ -15,7 +15,8 @@ import {
   Package,
   Settings2,
   XCircle,
-  Pause
+  Pause,
+  ChevronDown
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { plannerStorage, DayPlan } from "@/lib/planner-storage";
@@ -25,9 +26,16 @@ import { useActiveOffer } from "@/hooks/useActiveOffer";
 import { offersStorage, OfferStatus } from "@/utils/offersStorage";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
 
 export default function Dashboard() {
   const activeOffer = useActiveOffer();
+  const allOffers = Object.values(offersStorage.getOffers());
   const [, setLocation] = useLocation();
   const { data: logs, isLoading } = useLogs();
   const [dayPlan, setDayPlan] = useState<DayPlan>({ tasks: [] });
@@ -35,12 +43,23 @@ export default function Dashboard() {
   const [consecutiveDays, setConsecutiveDays] = useState(0);
 
   const statusColors: Record<OfferStatus, string> = {
+    creating: "bg-purple-500/10 text-purple-500 border-purple-500/20",
     testing: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
     validated: "bg-green-500/10 text-green-500 border-green-500/20",
     paused: "bg-gray-500/10 text-gray-500 border-gray-500/20",
     not_validated: "bg-red-500/10 text-red-500 border-red-500/20",
     scaling: "bg-blue-500/10 text-blue-500 border-blue-500/20",
     pre_scale: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
+  };
+
+  const statusLabels: Record<OfferStatus, string> = {
+    creating: "Criando",
+    testing: "Testando",
+    validated: "Validada",
+    pre_scale: "Pré-Escala",
+    scaling: "Escalando",
+    paused: "Pausada",
+    not_validated: "Não Validada",
   };
   
   const today = new Date();
@@ -97,11 +116,29 @@ export default function Dashboard() {
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-1">
+          <div className="flex flex-wrap items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-            <Badge variant="outline" className="font-mono border-primary/20 text-primary">
-              OFERTA: {activeOffer.name}
-            </Badge>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="font-mono border-primary/20 text-primary gap-2">
+                  <Package className="w-4 h-4" />
+                  OFERTA: {activeOffer.name}
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                {allOffers.map(offer => (
+                  <DropdownMenuItem 
+                    key={offer.id} 
+                    onClick={() => offersStorage.setActiveOfferId(offer.id)}
+                    className={activeOffer.id === offer.id ? "bg-primary/10 text-primary" : ""}
+                  >
+                    {offer.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <p className="text-muted-foreground font-mono text-sm">
             {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
@@ -114,7 +151,7 @@ export default function Dashboard() {
         <div className={`px-6 py-3 rounded-xl border ${statusColors[activeOffer.status]} backdrop-blur-md`}>
           <div className="text-xs font-mono uppercase text-muted-foreground mb-1">Status da Oferta</div>
           <div className={`text-2xl font-black tracking-widest drop-shadow-sm`}>
-            {activeOffer.status.toUpperCase().replace('_', ' ')}
+            {statusLabels[activeOffer.status]}
           </div>
           <div className="mt-2 flex gap-1">
             <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'not_validated')}>
