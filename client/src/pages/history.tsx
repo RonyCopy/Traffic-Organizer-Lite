@@ -13,10 +13,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { cn } from "@/lib/utils";
+import { useActiveOffer } from "@/hooks/useActiveOffer";
 
 export default function History() {
+  const activeOffer = useActiveOffer();
   const { data: logs, isLoading } = useLogs();
   const [roiFilter, setRoiFilter] = useState("all");
+
+  if (!activeOffer) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-muted-foreground">
+        <p>Selecione uma oferta para ver o histórico</p>
+      </div>
+    );
+  }
 
   const filteredLogs = logs?.filter(log => {
     const roi = Number(log.roi);

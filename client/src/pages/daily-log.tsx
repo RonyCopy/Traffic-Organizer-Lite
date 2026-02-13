@@ -10,8 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
+import { useActiveOffer } from "@/hooks/useActiveOffer";
+import { Package } from "lucide-react";
 
 export default function DailyLog() {
+  const activeOffer = useActiveOffer();
   const [, setLocation] = useLocation();
   const { mutate, isPending } = useCreateLog();
   const { toast } = useToast();
@@ -33,11 +36,6 @@ export default function DailyLog() {
     },
   });
 
-  // Watch values to auto-calculate ROI and CPA
-  const investment = form.watch("investment");
-  const revenue = form.watch("revenue");
-  const links = form.watch("linksCreated");
-
   useEffect(() => {
     const inv = parseFloat(investment as string) || 0;
     const rev = parseFloat(revenue as string) || 0;
@@ -47,6 +45,17 @@ export default function DailyLog() {
       form.setValue("roi", roi);
     }
   }, [investment, revenue, form]);
+
+  if (!activeOffer) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <Package className="w-16 h-16 text-muted-foreground opacity-20" />
+        <h2 className="text-xl font-semibold">Nenhuma oferta ativa</h2>
+        <p className="text-muted-foreground">Selecione uma oferta no Gerenciador para registrar logs</p>
+        <Button onClick={() => setLocation("/offers")}>Ir para Gerenciador</Button>
+      </div>
+    );
+  }
 
   const onSubmit = (data: InsertDailyLog) => {
     mutate(data, {

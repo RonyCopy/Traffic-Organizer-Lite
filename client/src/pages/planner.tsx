@@ -5,10 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format, addDays, startOfToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { plannerStorage, DayPlan } from "@/lib/planner-storage";
-import { Plus, Trash2, Calendar, CheckCircle2, Circle } from "lucide-react";
+import { Plus, Trash2, Calendar, CheckCircle2, Circle, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useActiveOffer } from "@/hooks/useActiveOffer";
+import { useLocation } from "wouter";
 
 export default function Planner() {
+  const activeOffer = useActiveOffer();
+  const [, setLocation] = useLocation();
   const [selectedDate, setSelectedDate] = useState(startOfToday());
   const [plan, setPlan] = useState<DayPlan>({ title: "", tasks: [] });
   const [newTaskText, setNewTaskText] = useState("");
@@ -16,7 +20,18 @@ export default function Planner() {
 
   useEffect(() => {
     setPlan(plannerStorage.getDayPlan(selectedDate));
-  }, [selectedDate]);
+  }, [selectedDate, activeOffer]);
+
+  if (!activeOffer) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <Package className="w-16 h-16 text-muted-foreground opacity-20" />
+        <h2 className="text-xl font-semibold">Nenhuma oferta ativa</h2>
+        <p className="text-muted-foreground">Selecione uma oferta para gerenciar o planner</p>
+        <Button onClick={() => setLocation("/offers")}>Ir para Gerenciador</Button>
+      </div>
+    );
+  }
 
   const handleSave = () => {
     plannerStorage.saveDayPlan(selectedDate, plan);

@@ -4,10 +4,15 @@ import { Play, Pause, RotateCcw, CheckCircle2, CheckSquare } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { weeklyTasks } from "@/lib/tasks";
+import { useActiveOffer } from "@/hooks/useActiveOffer";
+import { Package } from "lucide-react";
+import { useLocation } from "wouter";
 
 const FOCUS_DURATION = 4 * 60 * 60; // 4 hours in seconds
 
 export default function FocusMode() {
+  const activeOffer = useActiveOffer();
+  const [, setLocation] = useLocation();
   const [timeLeft, setTimeLeft] = useState(FOCUS_DURATION);
   const [isActive, setIsActive] = useState(false);
   const [sessionCompleted, setSessionCompleted] = useState(false);
@@ -34,6 +39,17 @@ export default function FocusMode() {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [isActive, timeLeft]);
+
+  if (!activeOffer) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <Package className="w-16 h-16 text-muted-foreground opacity-20" />
+        <h2 className="text-xl font-semibold">Nenhuma oferta ativa</h2>
+        <p className="text-muted-foreground">Selecione uma oferta para iniciar o modo foco</p>
+        <Button onClick={() => setLocation("/offers")}>Ir para Gerenciador</Button>
+      </div>
+    );
+  }
 
   const toggleTimer = () => setIsActive(!isActive);
   const resetTimer = () => {
