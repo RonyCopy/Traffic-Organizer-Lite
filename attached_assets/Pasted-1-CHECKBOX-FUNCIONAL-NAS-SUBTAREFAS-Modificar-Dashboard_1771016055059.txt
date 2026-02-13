@@ -1,0 +1,131 @@
+1️⃣ CHECKBOX FUNCIONAL NAS SUBTAREFAS
+
+Modificar Dashboard:
+
+Cada subtarefa deve ter checkbox clicável
+
+Quando marcada:
+
+Ficar visualmente concluída (texto riscado + verde)
+
+Quando desmarcada:
+
+Ficar pendente (cor neutra)
+
+Salvar estado no localStorage usando estrutura:
+
+{
+"2026-02-13": {
+tasks: [
+{ text: "...", completed: true },
+{ text: "...", completed: false }
+]
+}
+}
+
+Se o usuário sair e voltar, manter estado salvo.
+
+Mostrar:
+
+Progresso do dia:
+Ex: 4/7 concluídas
+Barra visual de progresso
+
+2️⃣ PLANEJADOR POR DATA (NOVA ABA: Planner)
+
+Criar nova página:
+
+Planner.jsx
+
+Funcionalidades:
+
+Calendário simples (pode ser lista por data, não precisa calendário visual complexo)
+
+Selecionar qualquer data futura
+
+Para cada data permitir:
+
+Editar título do protocolo do dia
+
+Criar tarefas personalizadas
+
+Adicionar subtarefas
+
+Salvar no localStorage
+
+Estrutura no localStorage:
+
+{
+"2026-02-20": {
+title: "Melhoria de Oferta",
+tasks: [
+{ text: "Adicionar bônus", completed: false },
+{ text: "Melhorar design PDF", completed: false }
+]
+}
+}
+
+Quando chegar naquele dia:
+O Dashboard deve priorizar tarefas planejadas manualmente,
+em vez da estrutura automática padrão da semana.
+
+Se não houver planejamento manual, usar tarefas padrão.
+
+3️⃣ SISTEMA DE PENDÊNCIAS
+
+Adicionar no Dashboard:
+
+Se o dia anterior não foi 100% concluído:
+Mostrar alerta:
+
+"⚠ Existem tarefas pendentes de ontem"
+
+Criar pequena seção:
+
+Pendências Recentes:
+Listar últimas tarefas não concluídas.
+
+Também adicionar indicador na sidebar:
+
+Se houver pendências → mostrar bolinha vermelha ao lado de "Dashboard".
+
+4️⃣ REGRAS IMPORTANTES
+
+Não quebrar sistema de ROI
+
+Não remover Focus Mode
+
+Não alterar histórico
+
+Manter design minimalista
+
+5️⃣ UX IMPORTANTE
+
+O objetivo não é virar agenda comum.
+É virar sistema de disciplina.
+
+Adicionar no topo do Dashboard:
+
+"Consistência semanal: X dias completos"
+
+Se completar 5 dias seguidos 100%:
+Mostrar badge verde:
+
+"Semana Executada"
+
+6️⃣ Organização de Código
+
+Criar:
+
+/utils/plannerStorage.js
+/utils/dateHelpers.js
+
+Manter código limpo e modular.
+
+No final explique:
+
+O que foi alterado
+
+Como funciona a lógica de prioridade
+
+Como resetar tarefas

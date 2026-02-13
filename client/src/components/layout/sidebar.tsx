@@ -1,9 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, PenLine, Timer, History, Zap } from "lucide-react";
+import { LayoutDashboard, PenLine, Timer, History, Zap, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { plannerStorage } from "@/lib/planner-storage";
+import { subDays } from "date-fns";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/planner", label: "Planner", icon: Calendar },
   { href: "/log", label: "Daily Log", icon: PenLine },
   { href: "/focus", label: "Focus Mode", icon: Timer },
   { href: "/history", label: "History", icon: History },
@@ -11,9 +15,21 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   const [location] = useLocation();
+  const [hasPending, setHasPending] = useState(false);
+
+  useEffect(() => {
+    const checkPending = () => {
+      const yesterday = subDays(new Date(), 1);
+      setHasPending(plannerStorage.hasPendingTasks(yesterday));
+    };
+
+    checkPending();
+    window.addEventListener('storage', checkPending);
+    return () => window.removeEventListener('storage', checkPending);
+  }, []);
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-20 lg:w-64 bg-card border-r border-border flex flex-col z-50 transition-all duration-300">
+    <aside className="fixed left-0 top-0 h-full w-20 lg:w-64 bg-sidebar border-r border-border flex flex-col z-50 transition-all duration-300">
       <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary border border-primary/20">
@@ -28,6 +44,8 @@ export function Sidebar() {
       <nav className="flex-1 py-6 px-2 lg:px-4 space-y-2">
         {NAV_ITEMS.map((item) => {
           const isActive = location === item.href;
+          const showBadge = item.label === "Dashboard" && hasPending;
+
           return (
             <Link key={item.href} href={item.href}>
               <div
@@ -48,6 +66,9 @@ export function Sidebar() {
                   )}
                 />
                 <span className="hidden lg:block">{item.label}</span>
+                {showBadge && (
+                  <div className="absolute right-3 w-2 h-2 rounded-full bg-red-500 animate-pulse border-2 border-sidebar" />
+                )}
               </div>
             </Link>
           );
