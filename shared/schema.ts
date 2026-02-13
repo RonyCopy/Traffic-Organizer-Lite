@@ -6,7 +6,7 @@ import { z } from "zod";
 export const offers = pgTable("offers", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  status: text("status").notNull().default("testing"), // Criando, Testando, Validada, Pré-Escala, Escalando, Pausada, Não validada
+  status: text("status").notNull().default("testing"), // creating, testing, validated, pre_scale, scaling, paused, not_validated
   createdAt: timestamp("created_at").defaultNow(),
 });
 

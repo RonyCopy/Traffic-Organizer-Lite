@@ -106,25 +106,25 @@ export default function Offers() {
                 </Button>
                 
                 <div className="flex gap-1">
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'creating')} title="Creating">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'creating')} title="Criando">
                     <Plus className="w-3 h-3" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'testing')} title="Testing">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'testing')} title="Testando">
                     <Play className="w-3 h-3" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'validated')} title="Validate">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'validated')} title="Validar">
                     <Check className="w-3 h-3" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'pre_scale')} title="Pre-Scale">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'pre_scale')} title="Pré-Escala">
                     <TrendingUp className="w-3 h-3 text-indigo-400" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'scaling')} title="Scale">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'scaling')} title="Escalar">
                     <TrendingUp className="w-5 h-5 text-blue-500" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'paused')} title="Pause">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'paused')} title="Pausar">
                     <Pause className="w-3 h-3" />
                   </Button>
-                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'not_validated')} title="Invalidate">
+                  <Button size="icon" variant="outline" onClick={() => handleUpdateStatus(offer.id, 'not_validated')} title="Invalidar">
                     <XCircle className="w-3 h-3" />
                   </Button>
                 </div>

@@ -118,7 +118,10 @@ export default function Dashboard() {
   const [dailyFocus, setDailyFocus] = useState(() => localStorage.getItem(`focus_${activeOffer.id}`) || "");
   const saveFocus = () => {
     localStorage.setItem(`focus_${activeOffer.id}`, dailyFocus);
-    toast({ title: "Foco salvo com sucesso" });
+    toast({ 
+      title: "Foco Salvo",
+      description: "Seu foco diário foi atualizado com sucesso."
+    });
   };
 
   if (isLoading) return <div className="p-8 text-center animate-pulse">Iniciando Sistema...</div>;

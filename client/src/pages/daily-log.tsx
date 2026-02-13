@@ -73,7 +73,7 @@ export default function DailyLog() {
     if (!data.offerId) {
       toast({
         title: "Erro",
-        description: "Selecione uma oferta para salvar o log.",
+        description: "Selecione uma oferta para salvar o registro.",
         variant: "destructive",
       });
       return;
@@ -81,8 +81,8 @@ export default function DailyLog() {
     mutate(data, {
       onSuccess: () => {
         toast({
-          title: "Log Saved",
-          description: "Your daily data has been recorded successfully.",
+          title: "Registro Salvo",
+          description: "Seus dados diários foram registrados com sucesso.",
         });
         setLocation("/");
       },
@@ -93,8 +93,8 @@ export default function DailyLog() {
     <div className="max-w-4xl mx-auto space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Daily Log</h1>
-          <p className="text-muted-foreground mt-1">Record today's metrics and learnings.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Registro Diário</h1>
+          <p className="text-muted-foreground mt-1">Registre as métricas e aprendizados de hoje.</p>
         </div>
       </div>
 
@@ -255,11 +255,11 @@ export default function DailyLog() {
                 name="decision"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="font-bold">Key Decision</FormLabel>
+                    <FormLabel className="font-bold">Decisão Principal</FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="Qual foi a decisão mais importante de hoje?" 
-                        className="bg-background/50 min-h-[100px] text-lg border-white/10" 
+                        className="bg-background/40 border-white/10 focus-visible:ring-primary/20 text-lg min-h-[100px]" 
                         {...field} 
                       />
                     </FormControl>
@@ -274,10 +274,10 @@ export default function DailyLog() {
                   name="error"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-red-400">Error Identified</FormLabel>
+                      <FormLabel className="text-red-400">Erro Identificado</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="What went wrong?" 
+                          placeholder="O que deu errado hoje?" 
                           className="bg-red-950/10 border-red-500/20 focus:border-red-500/50 min-h-[80px]" 
                           {...field} 
                           value={field.value || ''}
@@ -292,10 +292,10 @@ export default function DailyLog() {
                   name="learning"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-yellow-400">Key Learning</FormLabel>
+                      <FormLabel className="text-yellow-400">Aprendizado Chave</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="What did you learn from the data?" 
+                          placeholder="O que você aprendeu com os dados?" 
                           className="bg-yellow-950/10 border-yellow-500/20 focus:border-yellow-500/50 min-h-[80px]" 
                           {...field} 
                           value={field.value || ''}
@@ -312,10 +312,10 @@ export default function DailyLog() {
                 name="nextStep"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-green-400">Next Action Step</FormLabel>
+                    <FormLabel className="text-green-400">Próximo Passo de Ação</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="What is the immediate next step based on today's data?" 
+                        placeholder="Qual é o próximo passo imediato baseado nos dados de hoje?" 
                         className="bg-green-950/10 border-green-500/20 focus:border-green-500/50 min-h-[80px]" 
                         {...field} 
                         value={field.value || ''}
@@ -334,11 +334,11 @@ export default function DailyLog() {
             >
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Saving...
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Salvando...
                 </>
               ) : (
                 <>
-                  <Save className="mr-2 h-5 w-5" /> Save Daily Log
+                  <Save className="mr-2 h-5 w-5" /> Salvar Registro Diário
                 </>
               )}
             </Button>

@@ -74,7 +74,7 @@ export default function Planner() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Protocol Planner</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Planejador de Protocolos</h1>
         <p className="text-muted-foreground font-mono mt-1 text-sm">
           Planeje sua disciplina. O Dashboard priorizará estes protocolos.
         </p>
