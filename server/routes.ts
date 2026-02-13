@@ -6,11 +6,8 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
-
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
-
+  // No API routes needed as requested by user (Client-side only)
+  // The server exists solely to serve the static frontend bundle via Vite
+  
   return httpServer;
 }
