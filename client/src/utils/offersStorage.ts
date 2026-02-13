@@ -2,7 +2,7 @@
 const OFFERS_KEY = 'operator_system_offers';
 const ACTIVE_OFFER_ID_KEY = 'operator_system_active_offer_id';
 
-export type OfferStatus = 'testing' | 'validated' | 'paused' | 'not_validated' | 'scaling' | 'pre_scale';
+export type OfferStatus = 'creating' | 'testing' | 'validated' | 'pre_scale' | 'scaling' | 'paused' | 'not_validated';
 
 export interface Offer {
   id: string;

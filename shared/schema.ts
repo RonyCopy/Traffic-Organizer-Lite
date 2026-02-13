@@ -3,8 +3,16 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // We define the schema for type safety, even though we use LocalStorage
+export const offers = pgTable("offers", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  status: text("status").notNull().default("testing"), // Criando, Testando, Validada, Pré-Escala, Escalando, Pausada, Não validada
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const dailyLogs = pgTable("daily_logs", {
   id: serial("id").primaryKey(),
+  offerId: integer("offer_id").notNull(),
   date: text("date").notNull(), // ISO date string
   investment: numeric("investment").notNull(),
   revenue: numeric("revenue").notNull(),
@@ -19,11 +27,18 @@ export const dailyLogs = pgTable("daily_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const insertOfferSchema = createInsertSchema(offers).omit({
+  id: true,
+  createdAt: true
+});
+
 export const insertDailyLogSchema = createInsertSchema(dailyLogs).omit({ 
   id: true, 
   createdAt: true 
 });
 
+export type Offer = typeof offers.$inferSelect;
+export type InsertOffer = z.infer<typeof insertOfferSchema>;
 export type DailyLog = typeof dailyLogs.$inferSelect;
 export type InsertDailyLog = z.infer<typeof insertDailyLogSchema>;
 
