@@ -106,9 +106,19 @@ export default function Dashboard() {
   const lastRoi = lastLog ? Number(lastLog.roi) : 0;
   const consecutiveWins = logs ? getConsecutiveWins(logs) : 0;
 
+  const totalInvestment = logs?.reduce((acc, log) => acc + Number(log.investment), 0) || 0;
+  const totalRevenue = logs?.reduce((acc, log) => acc + Number(log.revenue), 0) || 0;
+  const avgRoi = totalInvestment > 0 ? (totalRevenue / totalInvestment).toFixed(2) : "0.00";
+
   const completedCount = dayPlan.tasks.filter(t => t.completed).length;
   const totalCount = dayPlan.tasks.length;
   const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
+  const [dailyFocus, setDailyFocus] = useState(() => localStorage.getItem(`focus_${activeOffer.id}`) || "");
+  const saveFocus = () => {
+    localStorage.setItem(`focus_${activeOffer.id}`, dailyFocus);
+    toast({ title: "Foco salvo com sucesso" });
+  };
 
   if (isLoading) return <div className="p-8 text-center animate-pulse">Iniciando Sistema...</div>;
 
@@ -143,135 +153,102 @@ export default function Dashboard() {
           <p className="text-muted-foreground font-mono text-sm">
             {format(today, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })}
           </p>
-          <p className="text-xs font-mono text-primary mt-1 uppercase">
-            Consistência semanal: {consecutiveDays} dias completos
-          </p>
         </div>
         
-        <div className={`px-6 py-3 rounded-xl border ${statusColors[activeOffer.status]} backdrop-blur-md`}>
-          <div className="text-xs font-mono uppercase text-muted-foreground mb-1">Status da Oferta</div>
-          <div className={`text-2xl font-black tracking-widest drop-shadow-sm`}>
-            {statusLabels[activeOffer.status]}
+        <div className={`px-6 py-4 rounded-2xl border ${statusColors[activeOffer.status]} backdrop-blur-md flex items-center gap-6 shadow-sm`}>
+          <div>
+            <div className="text-[10px] font-mono uppercase text-muted-foreground/70 mb-0.5">Status da Oferta</div>
+            <div className="text-xl font-black tracking-tight">{statusLabels[activeOffer.status]}</div>
           </div>
-          <div className="mt-2 flex gap-1">
-            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'not_validated')}>
-              <XCircle className="w-3 h-3 text-red-500" />
+          <div className="h-8 w-px bg-border/20" />
+          <div className="flex flex-col items-center">
+            <div className="text-[10px] font-mono uppercase text-muted-foreground/70 mb-0.5">ROI Médio</div>
+            <div className={`text-xl font-black ${Number(avgRoi) >= 2 ? "text-green-500" : Number(avgRoi) >= 1.5 ? "text-yellow-500" : "text-red-500"}`}>
+              {avgRoi}x
+            </div>
+          </div>
+          <div className="flex gap-1 ml-2">
+            <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-black/5" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'not_validated')}>
+              <XCircle className="w-4 h-4 text-red-500/70" />
             </Button>
-            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'paused')}>
-              <Pause className="w-3 h-3 text-gray-500" />
+            <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-black/5" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'paused')}>
+              <Pause className="w-4 h-4 text-gray-500/70" />
             </Button>
-            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'validated')}>
-              <CheckCircle2 className="w-3 h-3 text-green-500" />
+            <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-black/5" onClick={() => offersStorage.updateOfferStatus(activeOffer.id, 'validated')}>
+              <CheckCircle2 className="w-4 h-4 text-green-500/70" />
             </Button>
           </div>
         </div>
       </header>
 
-      {hasPendingYesterday && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3 text-red-500 animate-pulse">
-          <AlertCircle className="w-5 h-5" />
-          <span className="font-bold text-sm uppercase tracking-wider">⚠ Existem tarefas pendentes de ontem</span>
-        </div>
-      )}
-
-      {/* Today's Focus */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2 glass-card rounded-2xl p-6 relative overflow-hidden bg-gradient-to-br from-card to-card/50">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <CalendarCheck className="w-32 h-32" />
+        <div className="md:col-span-2 space-y-6">
+          {/* Foco do Dia */}
+          <div className="glass-card rounded-2xl p-6 border border-primary/10 bg-gradient-to-br from-primary/5 to-transparent">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-5 h-5 text-primary" />
+              <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-primary">🔥 Foco do Dia</h2>
+            </div>
+            <div className="flex gap-3">
+              <Input 
+                placeholder="Qual o seu único foco hoje?" 
+                value={dailyFocus}
+                onChange={(e) => setDailyFocus(e.target.value)}
+                className="bg-background/40 border-primary/10 focus-visible:ring-primary/20 text-lg py-6"
+              />
+              <Button onClick={saveFocus} size="lg" className="px-8 shadow-lg shadow-primary/20">Salvar</Button>
+            </div>
           </div>
-          
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard 
+              label="ROI" 
+              value={lastLog ? `${Number(lastLog.roi).toFixed(2)}x` : "0.00x"} 
+              icon={<TrendingUp className="w-4 h-4" />}
+              className={lastRoi >= 2 ? "border-green-500/20" : ""}
+            />
+            <StatCard 
+              label="CPA" 
+              value={`R$${lastLog ? Number(lastLog.cpa).toFixed(2) : "0.00"}`} 
+              icon={<Target className="w-4 h-4" />} 
+            />
+            <StatCard 
+              label="Investimento" 
+              value={`R$${totalInvestment.toLocaleString()}`} 
+              icon={<DollarSign className="w-4 h-4" />} 
+            />
+            <StatCard 
+              label="Receita" 
+              value={`R$${totalRevenue.toLocaleString()}`} 
+              icon={<TrendingUp className="w-4 h-4" />} 
+            />
+          </div>
+        </div>
+
+        <div className="glass-card rounded-2xl p-6 border border-white/5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-mono text-primary mb-1 uppercase">PROTOCOLO DE HOJE</h2>
-              <div className="text-3xl font-bold">{dayPlan.title || "Rotina Padrão"}</div>
-            </div>
-            <div className="text-right">
-              <div className="text-xs font-mono text-muted-foreground uppercase mb-1">Progresso</div>
-              <div className="text-xl font-bold">{completedCount}/{totalCount}</div>
-            </div>
+            <h2 className="text-xs font-mono text-muted-foreground uppercase">Protocolo de Hoje</h2>
+            <div className="text-sm font-bold">{completedCount}/{totalCount}</div>
           </div>
-
-          <Progress value={progressPercent} className="h-2 mb-6" />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Progress value={progressPercent} className="h-1.5 mb-6" />
+          <div className="space-y-2">
             {dayPlan.tasks.map((task, i) => (
               <div 
                 key={i} 
                 className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer group",
+                  "flex items-center gap-3 p-2.5 rounded-xl border text-sm transition-all cursor-pointer",
                   task.completed 
-                    ? "bg-green-500/5 border-green-500/20 text-green-500/80" 
-                    : "bg-white/5 border-white/5 text-muted-foreground hover:border-white/20"
+                    ? "bg-green-500/5 border-green-500/10 text-green-500/60" 
+                    : "bg-white/5 border-transparent text-muted-foreground hover:border-white/10"
                 )}
                 onClick={() => toggleTask(i)}
               >
-                {task.completed ? (
-                  <CheckCircle2 className="w-5 h-5 shrink-0" />
-                ) : (
-                  <Circle className="w-5 h-5 shrink-0 group-hover:text-primary transition-colors" />
-                )}
-                <span className={cn(
-                  "text-sm font-medium",
-                  task.completed && "line-through opacity-50"
-                )}>
-                  {task.text}
-                </span>
+                {task.completed ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <Circle className="w-4 h-4 shrink-0" />}
+                <span className={cn(task.completed && "line-through")}>{task.text}</span>
               </div>
             ))}
           </div>
         </div>
-
-        <div className="space-y-6">
-          <StatCard
-            label="Último ROI"
-            value={lastRoi.toFixed(2) + "x"}
-            icon={<TrendingUp className="w-5 h-5" />}
-            className={lastRoi >= 2 ? "border-green-500/30" : ""}
-            description={consecutiveWins >= 3 ? "🔥 Streak de 3+ Dias!" : "Baseado na última entrada"}
-          />
-
-          {hasPendingYesterday && (
-            <div className="glass-card rounded-2xl p-5 border-red-500/20">
-              <h3 className="text-xs font-mono text-red-500 uppercase mb-3">Pendências de Ontem</h3>
-              <div className="space-y-2">
-                {plannerStorage.getDayPlan(yesterday).tasks
-                  .filter(t => !t.completed)
-                  .map((t, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <div className="w-1 h-1 rounded-full bg-red-500" />
-                      {t.text}
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Quick Stats Row */}
-      <h3 className="text-lg font-semibold mt-8 mb-4">Performance Recente</h3>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard 
-          label="Faturamento" 
-          value={`R$${lastLog ? Number(lastLog.revenue).toLocaleString() : "0"}`} 
-          icon={<DollarSign className="w-4 h-4" />} 
-        />
-        <StatCard 
-          label="Investimento" 
-          value={`R$${lastLog ? Number(lastLog.investment).toLocaleString() : "0"}`} 
-          icon={<Target className="w-4 h-4" />} 
-        />
-        <StatCard 
-          label="CPA" 
-          value={`R$${lastLog ? Number(lastLog.cpa).toFixed(2) : "0.00"}`} 
-          icon={<AlertTriangle className="w-4 h-4" />} 
-        />
-        <StatCard 
-          label="CTR" 
-          value={`${lastLog ? lastLog.ctr : "0"}%`} 
-          icon={<MousePointerClick className="w-4 h-4" />} 
-        />
       </div>
 
       {/* Decision Card */}

@@ -1,0 +1,141 @@
+Quero melhorar a interface e organização do app, mantendo tudo simples e sem adicionar complexidade técnica desnecessária.
+
+⚠️ NÃO refatorar tudo.
+⚠️ NÃO mudar estrutura principal.
+⚠️ NÃO adicionar banco de dados.
+⚠️ NÃO quebrar funcionalidades existentes.
+
+Apenas melhorar clareza, organização e experiência.
+
+1️⃣ Melhorar Dashboard (Mais Essencialista)
+
+Organizar o Dashboard em 3 blocos principais:
+
+🔹 BLOCO 1 – Status da Oferta Selecionada
+
+Exibir apenas:
+
+Nome da oferta
+
+Status (Criando / Testando / Validada / Escalando / Pausada)
+
+ROI médio (últimos registros)
+
+Investimento total
+
+Receita total
+
+Usar cores sutis:
+
+Verde → saudável
+
+Amarelo → atenção
+
+Vermelho → abaixo da meta
+
+Visual limpo.
+Sem excesso de números.
+
+🔹 BLOCO 2 – Foco do Dia
+
+Adicionar um card simples:
+
+🔥 Foco do Dia
+Campo único de texto
+Botão salvar
+
+Sem histórico.
+Sem complexidade.
+Apenas clareza diária.
+
+🔹 BLOCO 3 – Métricas Essenciais
+
+Mostrar apenas:
+
+ROI
+
+CPA
+
+Investimento
+
+Receita
+
+Remover métricas secundárias da tela principal.
+Elas podem ficar escondidas em “Ver detalhes”.
+
+2️⃣ Melhorar Daily Log
+Ajustes visuais:
+
+Dividir em seções claras
+
+Agrupar métricas em 2 colunas
+
+Destacar ROI visualmente
+
+Adicionar no topo:
+
+Dropdown obrigatório de Oferta
+
+Se não selecionar → desabilitar botão salvar.
+
+3️⃣ Melhorar Planner (Mais Visual)
+
+Blocos colapsáveis (expandir/recolher tarefas)
+
+Barra de progresso geral do protocolo
+
+Subtarefas com checkbox mais limpo
+
+Não adicionar lógica nova.
+Só melhorar visual.
+
+4️⃣ Organização Visual Geral
+
+Aplicar:
+
+Mais espaçamento entre blocos
+
+Cards com sombra leve
+
+Bordas arredondadas
+
+Melhor hierarquia de título (H1, H2, H3)
+
+Reduzir textos explicativos desnecessários
+
+Interface mais limpa.
+Menos ruído visual.
+
+5️⃣ Não Adicionar
+
+❌ Não criar sistema complexo de metas automáticas
+❌ Não criar automações inteligentes agora
+❌ Não criar alertas agressivos
+❌ Não mudar estrutura de dados
+
+Apenas melhorar:
+
+Clareza
+Organização
+Visual
+Experiência
+
+Objetivo Final
+
+Transformar o app em:
+
+Mais profissional
+
+Mais minimalista
+
+Mais focado em decisão
+
+Mais agradável visualmente
+
+Sem aumentar complexidade técnica
+
+Se você quiser, depois disso a gente pode criar uma versão 2.0 focada em inteligência estratégica.
+
+Agora estamos só polindo o sistema.
+
+Se quiser, posso criar também uma versão ainda mais minimalista desse prompt (modo ultra-essencial).

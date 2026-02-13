@@ -32,7 +32,9 @@ export const insertOfferSchema = createInsertSchema(offers).omit({
   createdAt: true
 });
 
-export const insertDailyLogSchema = createInsertSchema(dailyLogs).omit({ 
+export const insertDailyLogSchema = createInsertSchema(dailyLogs, {
+  offerId: z.coerce.number(),
+}).omit({ 
   id: true, 
   createdAt: true 
 });

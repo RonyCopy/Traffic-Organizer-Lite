@@ -102,14 +102,14 @@ export default function DailyLog() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-primary/5 rounded-2xl border border-primary/10">
               {/* Offer Selection */}
               <FormField
                 control={form.control}
                 name="offerId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Selecionar Oferta</FormLabel>
+                    <FormLabel className="text-primary font-bold">Selecionar Oferta</FormLabel>
                     <Select 
                       onValueChange={(val) => {
                         field.onChange(parseInt(val));
@@ -118,7 +118,7 @@ export default function DailyLog() {
                       value={field.value?.toString()}
                     >
                       <FormControl>
-                        <SelectTrigger className="bg-background/50">
+                        <SelectTrigger className="bg-background border-primary/20 h-12">
                           <SelectValue placeholder="Escolha uma oferta" />
                         </SelectTrigger>
                       </FormControl>
@@ -141,9 +141,9 @@ export default function DailyLog() {
                 name="date"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date</FormLabel>
+                    <FormLabel className="text-muted-foreground">Data do Registro</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} className="bg-background/50" />
+                      <Input type="date" {...field} className="bg-background border-white/10 h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -151,91 +151,99 @@ export default function DailyLog() {
               />
             </div>
 
-            {/* Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <FormField
-                control={form.control}
-                name="investment"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Investment ($)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} className="bg-background/50 font-mono" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="revenue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Revenue ($)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} className="bg-background/50 font-mono" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="roi"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-primary font-bold">ROI (x)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} className="bg-primary/10 border-primary/20 text-primary font-mono font-bold" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="cpa"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>CPA ($)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} className="bg-background/50 font-mono" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="ctr"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>CTR (%)</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.1" {...field} className="bg-background/50 font-mono" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="linksCreated"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Links Created</FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={e => field.onChange(parseInt(e.target.value))}
-                        className="bg-background/50 font-mono" 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <div className="space-y-4">
+              <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-widest border-b border-white/5 pb-2">Métricas Financeiras</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                  control={form.control}
+                  name="investment"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Investimento ($)</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" {...field} className="bg-background/50 h-11 font-mono" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="revenue"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Faturamento ($)</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" {...field} className="bg-background/50 h-11 font-mono" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="roi"
+                  render={({ field }) => (
+                    <FormItem className="bg-primary/5 p-4 rounded-xl border border-primary/10">
+                      <FormLabel className="text-primary font-bold">ROI Estimado</FormLabel>
+                      <FormControl>
+                        <div className="text-3xl font-black text-primary font-mono">{Number(field.value).toFixed(2)}x</div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-xs font-mono text-muted-foreground uppercase tracking-widest border-b border-white/5 pb-2">Métricas de Conversão</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FormField
+                  control={form.control}
+                  name="cpa"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CPA ($)</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.01" {...field} className="bg-background/50 h-11 font-mono" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="ctr"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CTR (%)</FormLabel>
+                      <FormControl>
+                        <Input type="number" step="0.1" {...field} className="bg-background/50 h-11 font-mono" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="linksCreated"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Checkouts Criados</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          {...field} 
+                          onChange={e => field.onChange(parseInt(e.target.value))}
+                          className="bg-background/50 h-11 font-mono" 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
 
             <div className="h-px bg-border my-8" />
@@ -247,11 +255,11 @@ export default function DailyLog() {
                 name="decision"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Key Decision</FormLabel>
+                    <FormLabel className="font-bold">Key Decision</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="What is the single most important decision you made today?" 
-                        className="bg-background/50 min-h-[80px]" 
+                        placeholder="Qual foi a decisão mais importante de hoje?" 
+                        className="bg-background/50 min-h-[100px] text-lg border-white/10" 
                         {...field} 
                       />
                     </FormControl>
