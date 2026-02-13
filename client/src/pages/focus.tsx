@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, RotateCcw, CheckCircle2 } from "lucide-react";
+import { Play, Pause, RotateCcw, CheckCircle2, CheckSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { weeklyTasks } from "@/lib/tasks";
 
 const FOCUS_DURATION = 4 * 60 * 60; // 4 hours in seconds
 
@@ -10,6 +12,10 @@ export default function FocusMode() {
   const [isActive, setIsActive] = useState(false);
   const [sessionCompleted, setSessionCompleted] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const today = new Date();
+  const dayName = format(today, "EEEE") as keyof typeof weeklyTasks;
+  const currentTask = weeklyTasks[dayName];
 
   useEffect(() => {
     if (isActive && timeLeft > 0) {
@@ -99,9 +105,9 @@ export default function FocusMode() {
                 )}
               >
                 {isActive ? (
-                  <><Pause className="mr-2 w-6 h-6" /> PAUSE</>
+                  <><Pause className="mr-2 w-6 h-6" /> PAUSAR</>
                 ) : (
-                  <><Play className="mr-2 w-6 h-6 fill-current" /> START FOCUS</>
+                  <><Play className="mr-2 w-6 h-6 fill-current" /> INICIAR FOCO</>
                 )}
               </Button>
 
@@ -118,21 +124,29 @@ export default function FocusMode() {
             <div className="text-center space-y-4 animate-in zoom-in duration-300">
               <div className="flex flex-col items-center gap-2 text-primary">
                 <CheckCircle2 className="w-16 h-16" />
-                <span className="text-2xl font-bold">SESSION COMPLETE</span>
+                <span className="text-2xl font-bold">SESSÃO FINALIZADA</span>
               </div>
-              <Button onClick={resetTimer} variant="ghost">Start New Session</Button>
+              <Button onClick={resetTimer} variant="ghost">Iniciar Nova Sessão</Button>
             </div>
           )}
         </div>
 
-        {/* Task List (Simplified) */}
-        <div className="mt-12 p-6 rounded-xl border border-white/5 bg-black/20 text-left max-w-md mx-auto">
-          <h3 className="text-xs font-mono text-muted-foreground uppercase mb-4">Current Session Goal</h3>
-          <div className="flex items-center gap-3">
-            <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
-            <span className="text-lg font-medium">Complete Daily Fixed Tasks</span>
+        {/* Task List */}
+        {currentTask && (
+          <div className="mt-12 p-6 rounded-xl border border-white/5 bg-black/20 text-left max-w-md mx-auto space-y-4">
+            <h3 className="text-xs font-mono text-muted-foreground uppercase flex items-center gap-2">
+              <CheckSquare className="w-4 h-4" /> META DA SESSÃO: {currentTask.title}
+            </h3>
+            <div className="space-y-2">
+              {currentTask.subtasks.map((sub, i) => (
+                <div key={i} className="flex items-start gap-3 text-sm">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                  <span className="text-muted-foreground">{sub}</span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
