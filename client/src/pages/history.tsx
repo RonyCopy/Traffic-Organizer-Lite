@@ -1,5 +1,6 @@
 import { useLogs } from "@/hooks/use-logs";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { 
   Table, 
   TableBody, 
@@ -31,8 +32,8 @@ export default function History() {
   const filteredLogs = logs?.filter(log => {
     const roi = Number(log.roi);
     if (roiFilter === "valid") return roi >= 2;
-    if (roiFilter === "adjust") return roi >= 1 && roi < 2;
-    if (roiFilter === "pause") return roi < 1;
+    if (roiFilter === "adjust") return roi >= 1.8 && roi < 2;
+    if (roiFilter === "pause") return roi < 1.8;
     return true;
   }) || [];
 
@@ -46,43 +47,43 @@ export default function History() {
   const getRowColor = (roiStr: string) => {
     const roi = Number(roiStr);
     if (roi >= 2) return "bg-green-500/5 hover:bg-green-500/10 border-l-2 border-l-green-500";
-    if (roi >= 1) return "bg-yellow-500/5 hover:bg-yellow-500/10 border-l-2 border-l-yellow-500";
+    if (roi >= 1.8) return "bg-yellow-500/5 hover:bg-yellow-500/10 border-l-2 border-l-yellow-500";
     return "bg-red-500/5 hover:bg-red-500/10 border-l-2 border-l-red-500";
   };
 
   const getBadgeColor = (roiStr: string) => {
     const roi = Number(roiStr);
     if (roi >= 2) return "text-green-400";
-    if (roi >= 1) return "text-yellow-400";
+    if (roi >= 1.8) return "text-yellow-400";
     return "text-red-400";
   };
 
-  if (isLoading) return <div className="p-8">Loading history...</div>;
+  if (isLoading) return <div className="p-8 text-center animate-pulse">Carregando Histórico...</div>;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">History</h1>
-          <p className="text-muted-foreground mt-1">Performance archive and decisions.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Histórico de Performance</h1>
+          <p className="text-muted-foreground mt-1">Análise temporal da oferta: <span className="text-primary font-bold">{activeOffer.name}</span></p>
         </div>
         
         <Select value={roiFilter} onValueChange={setRoiFilter}>
           <SelectTrigger className="w-[180px] bg-background/50">
-            <SelectValue placeholder="Filter by Status" />
+            <SelectValue placeholder="Filtrar por Status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Records</SelectItem>
-            <SelectItem value="valid">Validated (ROI 2+)</SelectItem>
-            <SelectItem value="adjust">Adjust (ROI 1-2)</SelectItem>
-            <SelectItem value="pause">Pause (ROI &lt; 1)</SelectItem>
+            <SelectItem value="all">Todos os Registros</SelectItem>
+            <SelectItem value="valid">Validado (ROI 2+)</SelectItem>
+            <SelectItem value="adjust">Ajustar (ROI 1.8-2)</SelectItem>
+            <SelectItem value="pause">Pausar (ROI &lt; 1.8)</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {/* Chart */}
       <Card className="p-6 bg-card/50 border-white/5">
-        <h3 className="text-sm font-mono text-muted-foreground mb-6 uppercase tracking-wider">ROI Trend</h3>
+        <h3 className="text-sm font-mono text-muted-foreground mb-6 uppercase tracking-wider">Tendência de ROI</h3>
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
@@ -117,32 +118,32 @@ export default function History() {
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow className="border-white/5 hover:bg-transparent">
-              <TableHead className="w-[120px]">Date</TableHead>
-              <TableHead className="text-right">Investment</TableHead>
-              <TableHead className="text-right">Revenue</TableHead>
+              <TableHead className="w-[120px]">Data</TableHead>
+              <TableHead className="text-right">Investimento</TableHead>
+              <TableHead className="text-right">Receita</TableHead>
               <TableHead className="text-center font-bold">ROI</TableHead>
-              <TableHead>Decision</TableHead>
-              <TableHead className="hidden md:table-cell">Next Step</TableHead>
+              <TableHead>Decisão</TableHead>
+              <TableHead className="hidden md:table-cell">Próximo Passo</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredLogs.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                  No records found.
+                  Nenhum registro encontrado.
                 </TableCell>
               </TableRow>
             ) : (
               filteredLogs.map((log) => (
                 <TableRow key={log.id} className={cn("border-white/5 transition-colors", getRowColor(log.roi))}>
                   <TableCell className="font-mono text-muted-foreground">
-                    {log.date ? format(new Date(log.date), "dd MMM") : '-'}
+                    {log.date ? format(new Date(log.date), "dd/MM/yyyy", { locale: ptBR }) : '-'}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    ${Number(log.investment || 0).toFixed(2)}
+                    R$ {Number(log.investment || 0).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right font-mono">
-                    ${Number(log.revenue || 0).toFixed(2)}
+                    R$ {Number(log.revenue || 0).toLocaleString()}
                   </TableCell>
                   <TableCell className={cn("text-center font-bold font-mono text-lg", getBadgeColor(log.roi || "0"))}>
                     {Number(log.roi || 0).toFixed(2)}x

@@ -54,8 +54,10 @@ export default function DailyLog() {
     const rev = parseFloat(revenue as string) || 0;
     
     if (inv > 0) {
-      const roi = (rev / inv).toFixed(2);
-      form.setValue("roi", roi);
+      const roiValue = rev / inv;
+      form.setValue("roi", roiValue.toString());
+    } else {
+      form.setValue("roi", "0");
     }
   }, [investment, revenue, form]);
 
@@ -235,7 +237,8 @@ export default function DailyLog() {
                         <Input 
                           type="number" 
                           {...field} 
-                          onChange={e => field.onChange(parseInt(e.target.value))}
+                          value={field.value ?? ""}
+                          onChange={e => field.onChange(e.target.value === "" ? 0 : parseInt(e.target.value))}
                           className="bg-background/50 h-11 font-mono" 
                         />
                       </FormControl>

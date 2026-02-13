@@ -33,12 +33,15 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 export default function Dashboard() {
   const activeOffer = useActiveOffer();
   const allOffers = Object.values(offersStorage.getOffers());
   const [, setLocation] = useLocation();
   const { data: logs, isLoading } = useLogs();
+  const { toast } = useToast();
   const [dayPlan, setDayPlan] = useState<DayPlan>({ tasks: [] });
   const [hasPendingYesterday, setHasPendingYesterday] = useState(false);
   const [consecutiveDays, setConsecutiveDays] = useState(0);

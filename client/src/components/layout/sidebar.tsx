@@ -8,10 +8,10 @@ import { subDays } from "date-fns";
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/offers", label: "Ofertas", icon: Package },
-  { href: "/planner", label: "Planner", icon: Calendar },
-  { href: "/log", label: "Daily Log", icon: PenLine },
-  { href: "/focus", label: "Focus Mode", icon: Timer },
-  { href: "/history", label: "History", icon: History },
+  { href: "/planner", label: "Planejador", icon: Calendar },
+  { href: "/log", label: "Registro Diário", icon: PenLine },
+  { href: "/focus", label: "Modo Foco", icon: Timer },
+  { href: "/history", label: "Histórico", icon: History },
 ];
 
 export function Sidebar() {
